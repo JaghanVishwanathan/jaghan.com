@@ -279,7 +279,14 @@
 
 @media (max-width: 768px) {
   .intro-section {
-    padding-left: 6vw;
+    height: auto;
+    min-height: 100vh;
+    padding: 6rem 6vw 3rem;
+  }
+
+  .scroll-cue {
+    position: static;
+    margin-top: 2.5rem;
   }
 
   .lego-grid {
@@ -327,6 +334,7 @@
   align-items: center;
   justify-content: center;
   background: var(--bg-primary);
+  padding: 0 var(--space-5);
 }
 
 .fade-to-black {
