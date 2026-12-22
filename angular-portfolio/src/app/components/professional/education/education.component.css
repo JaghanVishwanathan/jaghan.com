@@ -12,10 +12,11 @@
 }
 
 .education-timeline {
+  --rail: var(--space-5);
   position: relative;
   max-width: 1200px;
   margin: 0 auto;
-  padding-left: var(--space-5);
+  padding-left: var(--rail);
 }
 
 .education-timeline::before {
@@ -37,7 +38,8 @@
 
 .education-marker {
   position: absolute;
-  left: -1.5rem;
+  /* centre the 16px dot on the 2px line at the timeline's left edge */
+  left: calc(-1 * var(--rail) - 7px);
   top: 0.5rem;
   width: 16px;
   height: 16px;
@@ -86,7 +88,11 @@
 }
 
 @media (max-width: 768px) {
+  .education-timeline {
+    --rail: var(--space-3);
+  }
+
   .education-item {
-    padding: var(--space-4);
+    padding: var(--space-2) 0 var(--space-2) var(--space-3);
   }
 }

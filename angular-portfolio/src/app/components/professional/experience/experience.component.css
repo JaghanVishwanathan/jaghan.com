@@ -12,10 +12,11 @@
 }
 
 .timeline {
+  --rail: var(--space-5);
   position: relative;
   max-width: 1200px;
   margin: 0 auto;
-  padding-left: var(--space-5);
+  padding-left: var(--rail);
 }
 
 .timeline::before {
@@ -42,7 +43,8 @@
 
 .timeline-marker {
   position: absolute;
-  left: -1.5rem;
+  /* centre the 16px dot on the 2px line at the timeline's left edge */
+  left: calc(-1 * var(--rail) - 7px);
   top: 0.5rem;
   width: 16px;
   height: 16px;
@@ -137,14 +139,23 @@
 
 @media (max-width: 768px) {
   .timeline {
-    padding-left: var(--space-4);
+    --rail: var(--space-3);
   }
 
   .timeline-item {
-    padding-left: var(--space-5);
+    padding-left: var(--space-3);
   }
 
-  .timeline-marker {
-    left: -1rem;
+  .timeline-content {
+    padding: var(--space-2) 0;
+  }
+
+  .timeline-header {
+    gap: var(--space-3);
+  }
+
+  .timeline-logo {
+    width: 56px;
+    height: 56px;
   }
 }

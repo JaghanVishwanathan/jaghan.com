@@ -164,6 +164,15 @@
   display: block;
 }
 
+@media (max-width: 768px) {
+  .scroll-hint {
+    position: relative;
+    bottom: auto;
+    width: max-content;
+    margin-top: var(--space-5);
+  }
+}
+
 @keyframes bounce {
   0%, 20%, 50%, 80%, 100% {
     transform: translateX(-50%) translateY(0);
