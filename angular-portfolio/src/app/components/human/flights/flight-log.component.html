@@ -1,0 +1,32 @@
+<h2>The log</h2>
+<p class="lede">Search a city, airline, aircraft, registration or year.</p>
+<div class="tools">
+  <input type="search" placeholder="Try A350, Leh or VT-TQB" aria-label="Search flights" (input)="onSearch($event)" />
+  <select aria-label="Aircraft type" (change)="onType($event)">
+    <option value="">All aircraft types</option>
+    @for (t of types(); track t[0]) { <option [value]="t[0]">{{ t[0] }} ({{ t[1] }})</option> }
+  </select>
+  <button type="button" [attr.aria-pressed]="twice()" (click)="twice.set(!twice())">Same plane twice</button>
+</div>
+<p class="count" role="status">{{ count() }}</p>
+<ng-template #row let-f>
+  <button type="button" [class.cur]="f.i === current" (click)="fly.emit(f.i)">
+    <span>{{ day(f.d) }}</span><b>{{ f.a }} → {{ f.b }}</b><span>{{ city(f.a) }} to {{ city(f.b) }}</span><span>{{ f.al }} {{ f.no }}</span><span>{{ f.ac }} {{ f.reg }}</span>
+  </button>
+</ng-template>
+<div class="rows">
+  @if (twice() && total()) {
+    @for (p of pairs(); track p.reg) {
+      <div class="pair">
+        @for (al of p.fins; track al) { <img [src]="tailSrc(al)" alt="" draggable="false" /> }
+        <div><b>{{ p.reg }}</b><span>{{ p.label }}</span></div>
+      </div>
+      @for (f of p.rows; track f.i) { <ng-container *ngTemplateOutlet="row; context: { $implicit: f }" /> }
+    }
+  } @else {
+    @for (f of rows(); track f.i) { <ng-container *ngTemplateOutlet="row; context: { $implicit: f }" /> }
+  }
+</div>
+@if (!moreHidden()) {
+  <button type="button" class="more" (click)="all.set(true)">Show all {{ total() }}</button>
+}

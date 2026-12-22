@@ -1,0 +1,26 @@
+<section class="flights section" id="flights">
+  <svg #defs class="flights-defs" width="0" height="0" aria-hidden="true"></svg>
+  @if (data(); as d) {
+    <app-flight-recorder class="recorder" [data]="d" (current)="cur.set($event)" #rec />
+
+    <div class="band nums" aria-label="Totals">
+      @for (t of totals(); track t[1]) { <div><strong>{{ t[0] }}</strong><span>{{ t[1] }}</span></div> }
+    </div>
+    <!-- Fixed text from the Flighty app: these can't be worked out from flights.json. -->
+    <div class="band facts" aria-label="Details">
+      <p><b>20 h 33 min</b> of that was spent taxiing, not flying.</p>
+      <p><b>14 hours</b> lost to delays. The worst was 2 hours, flying Bangkok to Chennai.</p>
+      <p><b>24 years old</b>: the Lufthansa A340 that took me to Frankfurt.</p>
+      <p><b>4 months old</b>: the newest aircraft I’ve boarded, an A320neo.</p>
+    </div>
+
+    <app-flight-countries class="band countries" [data]="d" (fly)="rec.run($event, $event)" />
+    <app-flight-log class="band log" [data]="d" [current]="cur()" (fly)="rec.run($event, $event)" />
+
+    <p class="band credits">Aircraft are illustrations. Tail art comes from pictures used with permission, including by Jonathan Chua (JetPhotos) and WingtipLight. Distances are great-circle. Map outlines from Natural Earth; India boundary by <a href="https://github.com/datameet/maps" target="_blank" rel="noopener">DataMeet</a> (CC BY 4.0), from the Survey of India map.</p>
+  } @else if (failed()) {
+    <p class="band lede">The flight data didn’t load. Refresh to try again.</p>
+  } @else {
+    <div class="flights-loading" aria-busy="true"></div>
+  }
+</section>

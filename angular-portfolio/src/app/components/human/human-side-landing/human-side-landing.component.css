@@ -298,33 +298,11 @@
   }
 }
 
-/* -------------------- TRAVEL -------------------- */
-.travel-section {
+/* -------------------- FLIGHTS -------------------- */
+/* Holds the space until the deferred Flights section loads. */
+.flights-placeholder {
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--bg-primary);
-  padding: var(--space-8) var(--space-5);
-}
-
-.travel-content {
-  max-width: 800px;
-  text-align: center;
-}
-
-.travel-title {
-  font-size: var(--h1);
-  color: var(--text-primary);
-  margin-bottom: var(--space-6);
-  font-weight: var(--fw-bold);
-}
-
-.travel-placeholder {
-  font-size: var(--body-lg);
-  color: var(--text-secondary);
-  line-height: 1.8;
-  font-style: italic;
 }
 
 /* -------------------- EXIT -------------------- */

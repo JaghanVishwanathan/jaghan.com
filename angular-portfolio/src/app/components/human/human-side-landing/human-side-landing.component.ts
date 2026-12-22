@@ -1,6 +1,7 @@
 import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrambleService } from '../../../services/scramble.service';
+import { FlightsComponent } from '../flights/flights.component';
 import { Subscription } from 'rxjs';
 
 interface LegoBuild {
@@ -11,7 +12,7 @@ interface LegoBuild {
 @Component({
   selector: 'app-human-side-landing',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FlightsComponent],
   templateUrl: './human-side-landing.component.html',
   styleUrl: './human-side-landing.component.css'
 })
