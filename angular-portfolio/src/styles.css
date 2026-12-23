@@ -76,8 +76,13 @@
 html {
   scroll-behavior: smooth;
   height: 100%;
-  scroll-padding-top: 0;
-  /* Removed scroll-snap-type to allow normal scrolling within sections */
+  /* Anything scrolled into view (links, "Fly it on the globe", #contact) lands below the fixed 65px navbar. */
+  scroll-padding-top: 72px;
+  /* Native scrolling only: no snapping or wheel interception anywhere on the site. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 body {

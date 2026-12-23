@@ -8,7 +8,7 @@ import type { MultiPolygon } from 'geojson';
 import type { Flight, FlightData } from './flight-data.service';
 import { ship } from './lib/aircraft-svg';
 import { day, NAMES } from './lib/format';
-import { tailSrc } from './lib/liveries';
+import { paintOf, tailSrc } from './lib/liveries';
 
 interface Land { cc: string; all: Flight[]; f: Flight; g: MultiPolygon; }
 interface Outline { land: Land; w: number; h: number; vb: string; d: string; dots: [number, number][]; }
@@ -85,7 +85,8 @@ export class FlightCountriesComponent implements OnDestroy {
         const w = this.landsRef.nativeElement.clientWidth;
         if (w !== lw) {
           lw = w;
-          const s = w > 1000 ? 700 : w > 560 ? 640 : 560;
+          // Phones (same breakpoint as the CSS) get a swipeable row, so the outlines shrink, still at one shared scale.
+          const s = matchMedia('(max-width: 620px)').matches ? 300 : w > 1000 ? 700 : 640;
           if (s !== this.scale()) this.zone.run(() => this.scale.set(s));
         }
         this.cmap();
@@ -144,9 +145,22 @@ export class FlightCountriesComponent implements OnDestroy {
   }
 
   /** The drawn aircraft is SVG built from bundled data; set on a native element because [innerHTML] strips SVG. */
+  private shipToken = 0;
+  /** The aircraft picture: a 3D render (loaded on demand, cached per livery and type); the drawn SVG without WebGL. */
   private drawShip(): void {
-    const f = this.pickF();
-    if (f && this.shipRef) this.shipRef.nativeElement.innerHTML = ship(f);
+    const f = this.pickF(), el = this.shipRef?.nativeElement;
+    if (!f || !el) return;
+    const token = ++this.shipToken;
+    el.classList.add('loading');
+    import('./lib/aircraft-3d').then(async m => {
+      const url = m.webglAvailable() ? await m.renderAircraft(f) : null;
+      if (token !== this.shipToken) return;
+      el.classList.remove('loading');
+      if (!url) { el.innerHTML = ship(f); return; }
+      const img = new Image();
+      img.alt = `${f.ac} in ${paintOf(f)} livery`; img.src = url; img.draggable = false;
+      el.replaceChildren(img);
+    }).catch(() => { if (token === this.shipToken) { el.classList.remove('loading'); el.innerHTML = ship(f); } });
   }
 
   private cmap(): void {

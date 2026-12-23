@@ -32,7 +32,7 @@
 .flights .lede { color: var(--dim); max-width: 58ch; margin-top: 14px; }
 
 /* ---------- flight recorder ---------- */
-.flights .recorder { display: block; max-width: 1360px; margin: auto; padding: clamp(20px, 3vw, 40px) max(4vw, 16px) 0; scroll-margin-top: 72px; }
+.flights .recorder { display: block; max-width: 1360px; margin: auto; padding: clamp(20px, 3vw, 40px) max(4vw, 16px) 0; }
 .flights .stage { display: grid; grid-template-columns: minmax(230px, 3fr) minmax(0, 7fr) 264px; gap: 0 20px; min-height: min(640px, calc(100vh - 250px)); }
 .flights .say { display: flex; flex-direction: column; z-index: 1; }
 .flights .odo { margin-top: auto; padding-top: 28px; }
@@ -73,14 +73,6 @@
   .flights .odo { margin: 0; padding: 0; }
   .flights .hole { min-height: 470px; margin-left: -4vw; }
 }
-@media (max-width: 620px) {
-  .flights .stage { grid-template-columns: minmax(0, 1fr); }
-  .flights .hole { min-height: 340px; margin: 0 -16px; }
-  .flights .card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 18px; }
-  .flights .card svg { width: 96px; }
-  .flights .note { min-height: 3em; }
-  .flights .deck { grid-template-columns: 1fr; gap: 6px; }
-}
 
 /* ---------- totals ---------- */
 .flights .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-top: clamp(40px, 5vw, 72px); }
@@ -90,6 +82,10 @@
 .flights .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-top: 32px; }
 .flights .facts p { border-top: 1px solid var(--line); padding-top: 14px; color: var(--dim); font-size: 15px; line-height: 1.5; }
 .flights .facts b { color: var(--ink); font-weight: 600; }
+.flights .facts p { position: relative; }
+.flights .fact-ghost { visibility: hidden; }
+.flights .fact-live { position: absolute; inset: 14px 0 0; overflow: hidden; }
+.flights .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 860px) { .flights .facts { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- countries ---------- */
@@ -107,6 +103,9 @@
 .flights .ramp .top { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; padding: 24px 28px 0; }
 .flights .cmap { width: 100%; height: 290px; display: block; }
 .flights .ship svg { display: block; width: 100%; height: auto; overflow: visible; margin-bottom: 14px; }
+.flights .ship > div:first-child { aspect-ratio: 1800 / 620; margin-bottom: 14px; }
+.flights .ship > div:first-child.loading { background: radial-gradient(ellipse 45% 12% at 50% 88%, #0003, #0000); }
+.flights .ship img { display: block; width: 100%; height: auto; user-select: none; }
 .flights .ship h3 { font: 500 clamp(24px, 2.6vw, 34px)/1.15 var(--num); letter-spacing: normal; margin: 0; }
 .flights .ship p { color: var(--dim); }
 .flights .ship p b { color: var(--ink); font-weight: 600; }
@@ -157,4 +156,4 @@
   .flights .rows span:nth-child(5) { grid-column: 2; grid-row: 3; }
 }
 
-.flights .credits { color: var(--dim); font-size: 15px; padding-bottom: 64px; }
+.flights .log { padding-bottom: 64px; }
