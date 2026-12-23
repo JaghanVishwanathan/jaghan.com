@@ -1,0 +1,47 @@
+/* Phone layout for Flights (max-width 620px), kept apart from flights.component.css to stay inside the
+   per-stylesheet budget. Same scoping: every rule sits under .flights. */
+
+/* Phones: one column, with the controls straight under the globe so you can scrub and watch at once. */
+@media (max-width: 620px) {
+  .flights .recorder { display: flex; flex-direction: column; padding-top: 12px; }
+  .flights .stage { display: contents; }
+  .flights .say { order: 1; gap: 14px; }
+  .flights .say h2 { font-size: 40px; }
+  .flights .odo strong { font-size: 44px; }
+  .flights .hole { order: 2; min-height: min(340px, 92vw); margin: 4px -16px 0; }
+  .flights .deck { order: 3; margin-top: 4px; display: flex; flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .flights .btns { justify-content: center; gap: 14px; }
+  .flights .btns button { width: 48px; height: 48px; }
+  .flights .btns .play { width: 56px; height: 56px; }
+  .flights .segs, .flights .strip input { height: 48px; }
+  .flights .card { order: 4; margin-top: 18px; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 16px; align-self: stretch; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .flights .card svg { width: 72px; margin: 4px 0 0; }
+  .flights .codes { font-size: 28px; }
+  .flights .card dl { font-size: 14px; }
+  .flights .note { min-height: 0; margin-top: 10px; font-size: 14px; }
+}
+
+@media (max-width: 620px) {
+  .flights .nums { gap: 20px 16px; }
+  .flights .facts { grid-template-columns: 1fr; gap: 18px; }
+}
+
+/* Phones: countries and tails become swipeable rows instead of tall wrapped grids. */
+@media (max-width: 620px) {
+  .flights .lands { flex-wrap: nowrap; justify-content: flex-start; gap: 28px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+    margin: 28px -16px 0; padding: 0 16px 10px; scroll-padding: 0 16px; scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 85%, #0000); mask: linear-gradient(90deg, #000 85%, #0000); }
+  .flights .lands::-webkit-scrollbar { display: none; }
+  .flights .lands button { flex: none; min-width: 96px; scroll-snap-align: start; }
+  .flights .lands b { font-size: 17px; }
+  .flights .lands span { font-size: 14px; }
+  .flights .ramp { margin: 28px -16px 0; border-radius: 0; border-left: 0; border-right: 0; }
+  .flights .apron { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; padding: 20px 16px 18px !important; scroll-padding: 0 16px; }
+  .flights .apron::-webkit-scrollbar { display: none; }
+  .flights .apron button { flex: none; width: 86px; scroll-snap-align: start; }
+  .flights .apron button:hover { transform: none; }
+  .flights .apron strong { font-size: 24px; }
+  .flights .apron span { font-size: 13px; }
+  .flights .ship .step { flex-wrap: wrap; }
+  .flights .ship .fly { width: 100%; }
+}

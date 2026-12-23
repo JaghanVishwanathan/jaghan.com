@@ -1,0 +1,28 @@
+<section class="flights section" id="flights">
+  <svg #defs class="flights-defs" width="0" height="0" aria-hidden="true"></svg>
+  @if (data(); as d) {
+    <app-flight-recorder class="recorder" [data]="d" (current)="cur.set($event)" #rec />
+
+    <div class="band nums" aria-label="Totals">
+      @for (t of totals(); track t[1]) { <div><strong>{{ t[0] }}</strong><span>{{ t[1] }}</span></div> }
+    </div>
+    <!-- Worked out from the data in lib/facts.ts; the invisible copy holds the height while the text scrambles in. -->
+    <div class="band facts" #factsEl aria-label="Details">
+      @for (f of facts(); track $index) {
+        <p>
+          <span class="sr-only">{{ f.lead }} {{ f.text }}</span>
+          <span class="fact-ghost" aria-hidden="true"><b>{{ f.lead }}</b> {{ f.text }}</span>
+          <span class="fact-live" aria-hidden="true"><b>{{ live($index)?.lead }}</b> {{ live($index)?.text }}</span>
+        </p>
+      }
+    </div>
+
+    <app-flight-countries class="band countries" [data]="d" (fly)="rec.run($event, $event)" />
+    <app-flight-log class="band log" [data]="d" [current]="cur()" (fly)="rec.run($event, $event)" />
+
+  } @else if (failed()) {
+    <p class="band lede">The flight data didn’t load. Refresh to try again.</p>
+  } @else {
+    <div class="flights-loading" aria-busy="true"></div>
+  }
+</section>

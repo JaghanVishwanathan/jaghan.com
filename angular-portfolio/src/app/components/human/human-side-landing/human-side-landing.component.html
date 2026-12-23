@@ -90,15 +90,12 @@
 </section>
 
 
-  <!-- Section 3: Travel -->
-  <section class="travel-section section" id="travel">
-    <div class="travel-content">
-      <h2 class="travel-title">Travel</h2>
-      <p class="travel-placeholder">
-        The Busy and Lazy Human behind this portfolio is currently crafting this section. Check back for more content soon!
-      </p>
-    </div>
-  </section>
+<!-- SECTION 3: FLIGHTS (data and map code load only when it scrolls near) -->
+@defer (on viewport) {
+  <app-flights />
+} @placeholder {
+  <div class="flights-placeholder"></div>
+}
 
 <!-- Final Section -->
 <section class="quiet-exit-section section" id="quiet-exit">
