@@ -1,18 +1,23 @@
 <section #root class="lego" aria-label="LEGO">
-  <svg id="lego-stars" aria-hidden="true"></svg>
-  <svg id="lego-model" role="img" aria-labelledby="lego-desc">
-    <title id="lego-desc">Loose bricks assemble into a small rocket: burnt-orange core stage, two white side boosters with black details, and a white capsule on top.</title>
-    <defs><clipPath id="lego-scan"><rect id="lego-scanr" x="-30" width="60" height="60"/></clipPath></defs>
-    <g id="lego-base"></g>
-    <g id="lego-wire"><g clip-path="url(#lego-scan)"></g></g>
-    <g id="lego-loose"></g>
-    <g id="lego-back"></g>
-    <g id="lego-rocket"><g id="lego-fire"></g></g>
-    <g id="lego-front"></g>
-  </svg>
-  <button id="lego-ctl" type="button">Replay</button>
-  <div class="built">
+  <div class="lego-stage">
+    <svg id="lego-stars" aria-hidden="true"></svg>
+    <svg class="lego-sky" aria-hidden="true"></svg>
+    <canvas class="lego-wall" aria-hidden="true"></canvas>
+    <svg id="lego-model" role="img" aria-labelledby="lego-desc">
+      <title id="lego-desc">Loose bricks assemble into a small rocket: burnt-orange core stage, two white side boosters with black details, and a white capsule on top.</title>
+      <defs><clipPath id="lego-scan"><rect id="lego-scanr" x="-30" width="60" height="60"/></clipPath></defs>
+      <g id="lego-base"></g>
+      <g id="lego-wire"><g clip-path="url(#lego-scan)"></g></g>
+      <g id="lego-loose"></g>
+      <g id="lego-back"></g>
+      <g id="lego-rocket"><g id="lego-fire"></g></g>
+      <g id="lego-front"></g>
+    </svg>
     <h2 id="lego-title" aria-label="Built with curiosity."><span>Built with</span><span>curiosity.</span></h2>
-    <div id="lego-wall"><div class="col c1"></div><div class="col c2"></div><div class="col c3"></div><div id="lego-two"></div></div>
+    <p class="lego-caption"><b></b><span></span></p>
+    <div class="lego-picks"></div>
+    <button id="lego-ctl" type="button">Replay</button>
   </div>
+  <!-- Shown instead of the moving photos when motion is reduced or WebGL is missing. -->
+  <div class="lego-list"></div>
 </section>
