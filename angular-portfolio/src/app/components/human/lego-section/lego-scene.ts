@@ -118,13 +118,14 @@ const FIRE=[[5,5,1.45,'core'],[2,8,1,'side'],[8,2,1,'side']].map(([x,y,k,who])=>
   $('fire').insertAdjacentHTML('beforeend',`<g>${z.map(([w,h,d,c])=>drawBrick(brick(-w*k/2,-w*k/2,-(d+h)*k,w*k,w*k,h*k,c,0,{t:.001}))).join('')}</g>`);const[a,b]=pr(x,y,.85);return{el:$('fire').lastElementChild,a,b,who}});
 const STARS=Array.from({length:58},(_,i)=>{const f=n=>{const v=Math.sin(i*n+4.1)*43758.5453;return v-Math.floor(v)};$('stars').insertAdjacentHTML('beforeend','<line/>');const d=.35+f(7.31)*.65;return{x:f(12.99),y:f(78.23),d,el:$('stars').lastElementChild}});
 
+const stacked=matchMedia('(max-width:820px) and (orientation:portrait)'); // same query as the stacked heading in the CSS
 const model=$('model'),title=$('title'),[wL,wR]=title.children,sides=[$('g-left'),$('g-right')],ctl=$('ctl'),wall=$('wall');
 const figs=[['f-artemis',0],['f-shuttle',110],['f-f1',170],['f-lunar',240],['f-office',300],['f-batmobile',360],['f-batman',400]].map(([id,d])=>({el:$(id),d}));
-let still=false,small=false,W=0,H=0,geo={},t=0,rate=0,raf=0,last=0;
+let still=false,small=false,W=0,H=0,V=0,geo={},t=0,rate=0,raf=0,last=0;
 
 /* Lay the loose pieces on the floor around the baseplate, tidy and square to it. */
 function scatter(){
-  const{u,cx,by}=geo,x0=-cx/u+.8,x1=(W-cx)/u-.8,y0=Math.max(-by/u+(small?2.5:3.5),(NAV+8-by)/u),y1=(H-by)/u-.7,G=small?.8:1.25,put=[{x:-.9,y:-.9,w:11.8,d:11.8}];
+  const{u,cx,by}=geo,x0=-cx/u+.8,x1=(W-cx)/u-.8,y0=Math.max(-by/u+(small?2.5:3.5),(NAV+8-by)/u),y1=(V-by)/u-.7,G=small?.8:1.25,put=[{x:-.9,y:-.9,w:11.8,d:11.8}];
   const cand=[];for(let x=-34;x<44;x+=.5)for(let y=-34;y<44;y+=.5){const[a,b]=pr(x,y,0);if(a>x0-1&&a<x1+1&&b>y0-1&&b<y1+1)cand.push([x,y])}
   const kind=b=>[b.w,b.d,b.h,b.t,b.c].join(),order=[lost,...parts.filter(b=>!b.lost).sort((p,q)=>(q.g==='core')-(p.g==='core')||q.w*q.d-p.w*p.d||kind(p).localeCompare(kind(q))||q.go-p.go)];
   let under_=null;
@@ -147,14 +148,19 @@ function scatter(){
   for(const q of backToFront(parts.map(b=>({...b,x:b.fx,y:b.fy,z:b.fz,src:b}))))$('loose').append(q.src.lo);
 }
 function layout(){
-  W=root.clientWidth;H=model.clientHeight;small=W<=820;root.style.setProperty('--th',title.offsetHeight+'px');
-  if(small){const top=NAV+179,bottom=H-120,u=Math.min((W-70)/(HALFW*2),(bottom-top)/H_ALL);geo={u,cx:W/2,by:bottom-10*u}}
-  else{const u=Math.min((H-NAV-90)/H_ALL,W*.4/(HALFW*2));geo={u,cx:W/2,by:(H+NAV+H_ALL*u)/2-10*u+4}}
+  // H is the full height of the drawing; V is what the visitor can see of it (phone toolbars change this).
+  W=root.clientWidth;H=model.clientHeight;V=Math.min(H,innerHeight);small=stacked.matches;root.style.setProperty('--th',title.offsetHeight+'px');
+  // The rocket is always centred between the site header and the bottom of the visible screen.
+  const A=V-NAV,wh=wL.offsetHeight,words=small?Math.min(2*wh,A*.2):0,centre=u=>NAV+A/2+(H_UP-10)*u/2;
+  if(small){const u=Math.min((W-56)/(HALFW*2),(A-2*(words+16))/H_ALL);geo={u,cx:W/2,by:centre(u)}}
+  else{const u=Math.min(A*.89/H_ALL,W*.4/(HALFW*2));geo={u,cx:W/2,by:centre(u)}}
   // where the two words stand beside the rocket, measured from where they end up
   const mid=geo.by-3.2*geo.u,gap=7.1*geo.u+(W>1300?30:22),ty=title.offsetTop+wL.offsetTop-title.offsetTop+wL.offsetHeight/2;
   const room=W/2-gap-28,sc=Math.min(1,room/Math.max(wL.offsetWidth,wR.offsetWidth));
-  geo.wl=small?[0,0,1]:[W/2-gap-wL.offsetWidth*(1+sc)/2-abs(wL),mid-ty,sc];
-  geo.wr=small?[0,0,1]:[W/2+gap-wR.offsetWidth*(1-sc)/2-abs(wR),mid-ty,sc];
+  // stacked: the two words sit midway between the header and the nose cone
+  const k=words/(2*wh),wy=(NAV+geo.by-H_UP*geo.u)/2,stackY=(e,i)=>wy+(i-.5)*wh*k-(e.offsetTop+wh/2);
+  geo.wl=small?[0,stackY(wL,0),k]:[W/2-gap-wL.offsetWidth*(1+sc)/2-abs(wL),mid-ty,sc];
+  geo.wr=small?[0,stackY(wR,1),k]:[W/2+gap-wR.offsetWidth*(1-sc)/2-abs(wR),mid-ty,sc];
   scatter();render();
 }
 const abs=e=>{let x=0;for(;e&&e!==root;e=e.offsetParent)x+=e.offsetLeft;return x};
@@ -204,13 +210,19 @@ function render(){
   for(const{el,d}of figs){const s=T.lift+L.photos+(small?0:d),v=still?1:seg(p,s,s+850),e=out(v);el.style.transform=v<1?`translateY(${((1-e)*(H+60)).toFixed(1)}px)`:'none';el.style.visibility=v?'visible':'hidden'}
   ctl.style.visibility=p>=T.end?'visible':'hidden';
 }
-function loop(n){t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0;lock(false)}}
+function loop(n){t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;pin(n);render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0;lock(false)}}
 /* The page cannot be scrolled while the animation plays; it is held with the section filling the screen. */
+const hold=e=>e.preventDefault(); // iOS keeps scrolling on touch even when the page is hidden-overflow
 const lock=on=>{const h=document.documentElement;if(on===h.classList.contains('lego-lock'))return;
   h.style.scrollbarGutter=on&&innerWidth>h.clientWidth?'stable':''; // stops the page shifting when a real scrollbar goes
-  h.classList.toggle('lego-lock',on)};
-function play(behavior='smooth'){if(still)return;t=0;rate=1;lock(true);root.scrollIntoView({behavior});if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
-const onCtl=()=>play('instant');
+  h.classList.toggle('lego-lock',on);
+  for(const n of['touchmove','wheel'])on?addEventListener(n,hold,{passive:false}):removeEventListener(n,hold)};
+/* Glide the section to the top of the screen, then keep it exactly there. Set by hand on every frame, because
+   scrollIntoView can be cut short by touch momentum and treats scroll padding differently between browsers. */
+const GLIDE=450;let from=0,began=0;
+const pin=now=>{const top=root.getBoundingClientRect().top,want=from*(1-ease(clamp((now-began)/GLIDE)));if(Math.abs(top-want)>.5)scrollTo({top:scrollY+top-want,behavior:'instant'})};
+function play(){if(still)return;layout();t=0;rate=1;lock(true);began=performance.now();from=root.getBoundingClientRect().top;if(!raf){last=began;raf=requestAnimationFrame(loop)}}
+const onCtl=()=>play();
 ctl.addEventListener('click',onCtl);
 // Starts the first time half of it is on screen. If the visitor is already past it, show the end state.
 const start=new IntersectionObserver(([e])=>{
@@ -224,13 +236,15 @@ const seen=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).forEach(
 function setStill(v){still=v;root.classList.toggle('still',v);
   if(v){rate=0;lock(false);start.disconnect();seen.disconnect();lands.forEach(f=>f.classList.remove('wait','land'))}else t=T.end;layout()}
 const rm=matchMedia('(prefers-reduced-motion: reduce)'),onRm=()=>setStill(rm.matches);rm.addEventListener('change',onRm);
-const ro=new ResizeObserver(()=>{if(root.clientWidth!==W||model.clientHeight!==H){layout();if(rate)root.scrollIntoView({behavior:'instant'})}});
+const ro=new ResizeObserver(()=>{if(root.clientWidth!==W||model.clientHeight!==H)layout()});
+// toolbars showing or hiding, or the phone turning, while it plays
+const onResize=()=>{if(rate&&Math.min(model.clientHeight,innerHeight)!==V)layout()};addEventListener('resize',onResize);
 let dead=false;
 if(rm.matches)setStill(true);else{lands.forEach(f=>{f.classList.add('wait');seen.observe(f)});layout()}
 document.fonts.ready.then(()=>{if(dead)return;layout();if(!still)start.observe(model);ro.observe(model)}); // word positions need the real font
 return{
   play,
   seek(ms){rate=0;lock(false);t=clamp(ms,0,T.end);render()}, // freeze at a moment, for testing
-  destroy(){dead=true;cancelAnimationFrame(raf);rate=0;lock(false);start.disconnect();seen.disconnect();ro.disconnect();rm.removeEventListener('change',onRm);ctl.removeEventListener('click',onCtl)}
+  destroy(){dead=true;cancelAnimationFrame(raf);rate=0;lock(false);start.disconnect();seen.disconnect();ro.disconnect();removeEventListener('resize',onResize);rm.removeEventListener('change',onRm);ctl.removeEventListener('click',onCtl)}
 };
 }
