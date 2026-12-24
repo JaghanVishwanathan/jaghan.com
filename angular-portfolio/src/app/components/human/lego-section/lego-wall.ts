@@ -38,7 +38,7 @@ const SCROLL={hold:.14,change:.62,end:.3};                 // in screen heights,
 const WALL={
  wide:{cols:69,rows:51,at:[[0,22,0,25,51],[1,0,0,21,12],[2,0,13,21,12],[4,0,26,21,12],[7,0,39,21,12],[3,48,0,21,12],[6,48,13,21,12],[5,48,26,21,12],[8,48,39,21,12]]},
  phone:{cols:37,rows:49,at:[[0,12,11,13,27],[1,0,0,18,10],[4,19,0,18,10],[2,0,11,11,13],[5,0,25,11,13],[3,26,11,11,13],[6,26,25,11,13],[7,0,39,18,10],[8,19,39,18,10]]}};
-const NAV=65,STEP=SCROLL.hold+SCROLL.change;
+const NAV=68,STEP=SCROLL.hold+SCROLL.change;
 
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(v,a,b)=>clamp((v-a)/(b-a)),ease=t=>t*t*(3-2*t),$=s=>root.querySelector(s);
 const section=root,stage=$('.lego-stage'),canvas=$('.lego-wall'),caption=$('.lego-caption'),capName=$('.lego-caption b'),capCount=$('.lego-caption span'),picks=$('.lego-picks'),replay=$('#lego-ctl');

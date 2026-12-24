@@ -42,9 +42,16 @@
               }
             ],
             "styles": [
+              "public/jg/css/fonts.css",
+              "public/jg/css/site.css",
               "src/styles.css"
             ],
-            "scripts": []
+            "scripts": [
+              "public/jg/vendor/d3-array.min.js",
+              "public/jg/vendor/d3-geo.min.js",
+              "public/jg/js/land.js",
+              "public/jg/js/site.js"
+            ]
           },
           "configurations": {
             "production": {
@@ -113,9 +120,16 @@
               }
             ],
             "styles": [
+              "public/jg/css/fonts.css",
+              "public/jg/css/site.css",
               "src/styles.css"
             ],
-            "scripts": []
+            "scripts": [
+              "public/jg/vendor/d3-array.min.js",
+              "public/jg/vendor/d3-geo.min.js",
+              "public/jg/js/land.js",
+              "public/jg/js/site.js"
+            ]
           }
         }
       }

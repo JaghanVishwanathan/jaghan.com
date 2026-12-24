@@ -3,6 +3,8 @@
 // is typed, NAV keeps the drawing clear of the fixed site header, and scrolling is locked while it plays.
 // Timing: T (build) and L (launch). Rocket: ROCKET. Colours: COL. The photos that follow are in lego-wall.ts.
 
+import { ROAR } from './lego-sound';
+
 /** A model drawn in bricks, for sets that have no photo yet. */
 export interface LegoDrawing {
   viewBox: number[];
@@ -28,7 +30,7 @@ export interface LegoScene {
 
 /* Draws and runs the rocket. No dependencies. */
 export function initLego(root: HTMLElement,{onStart=()=>{},onAway=()=>{},onStill=()=>{}}: LegoSceneHooks={}): LegoScene {
-const NAV=65; // height of the fixed site header; matches --nav in the CSS
+const NAV=68; // height of the fixed site header; matches --nav in the CSS
 const $=id=>root.querySelector('#lego-'+id), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), seg=(v,a,b)=>clamp((v-a)/(b-a)), ease=t=>t*t*(3-2*t), out=t=>1-(1-t)**4;
 
 /* ── 1. Brick renderer ──────────────────────────────────────────
@@ -210,7 +212,7 @@ function render(){
   word(wL,geo.wl,s1,1);word(wR,geo.wr,s2,-1);
   if(q>=L.rain&&!still&&!away){away=true;onAway()}
 }
-function loop(n){t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;pin(n);render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0;lock(false)}}
+function loop(n){const was=t;t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;if(was<T.lift&&t>=T.lift)ROAR.go();pin(n);render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0;lock(false)}}
 /* The page cannot be scrolled while the animation plays; it is held with the section filling the screen. */
 const hold=e=>e.preventDefault(); // iOS keeps scrolling on touch even when the page is hidden-overflow
 const lock=on=>{const h=document.documentElement;if(on===h.classList.contains('lego-lock'))return;
@@ -221,7 +223,7 @@ const lock=on=>{const h=document.documentElement;if(on===h.classList.contains('l
    scrollIntoView can be cut short by touch momentum and treats scroll padding differently between browsers. */
 const GLIDE=450;let from=0,began=0;
 const pin=now=>{const top=root.getBoundingClientRect().top,want=from*(1-ease(clamp((now-began)/GLIDE)));if(Math.abs(top-want)>.5)scrollTo({top:scrollY+top-want,behavior:'instant'})};
-function play(){if(still)return;t=0;away=false;onStart();layout();rate=1;lock(true);began=performance.now();from=root.getBoundingClientRect().top;if(!raf){last=began;raf=requestAnimationFrame(loop)}}
+function play(){if(still)return;ROAR.stop();t=0;away=false;onStart();layout();rate=1;lock(true);began=performance.now();from=root.getBoundingClientRect().top;if(!raf){last=began;raf=requestAnimationFrame(loop)}}
 const onCtl=()=>play();
 ctl.addEventListener('click',onCtl);
 // Starts the first time half of it is on screen. If the visitor is already past it, show the end state.
@@ -231,7 +233,7 @@ const start=new IntersectionObserver(([e])=>{
 
 /* ── 5. Start, reduced motion, clean-up ───────────────────────── */
 function setStill(v){still=v;onStill(v);
-  if(v){rate=0;lock(false);start.disconnect();}else t=T.end;layout()}
+  if(v){rate=0;ROAR.stop();lock(false);start.disconnect();}else t=T.end;layout()}
 const rm=matchMedia('(prefers-reduced-motion: reduce)'),onRm=()=>setStill(rm.matches);rm.addEventListener('change',onRm);
 const ro=new ResizeObserver(()=>{if(root.clientWidth!==W||model.clientHeight!==H)layout()});
 // toolbars showing or hiding, or the phone turning, while it plays
@@ -244,6 +246,6 @@ return{
   drawings:{timecar:drawing(TIMECAR),racer:drawing(RACER)},
   play,
   seek(ms){rate=0;lock(false);t=clamp(ms,0,T.end);render()}, // freeze at a moment, for testing
-  destroy(){dead=true;cancelAnimationFrame(raf);rate=0;lock(false);start.disconnect();ro.disconnect();removeEventListener('resize',onResize);rm.removeEventListener('change',onRm);ctl.removeEventListener('click',onCtl)}
+  destroy(){dead=true;ROAR.stop();cancelAnimationFrame(raf);rate=0;lock(false);start.disconnect();ro.disconnect();removeEventListener('resize',onResize);rm.removeEventListener('change',onRm);ctl.removeEventListener('click',onCtl)}
 };
 }

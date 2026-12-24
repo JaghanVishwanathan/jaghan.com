@@ -1,6 +1,6 @@
 /* ── the rocket ── */
 .lego,.lego *{box-sizing:border-box}
-.lego{--nav:65px; /* height of the fixed site header; matches NAV in lego-scene.ts and lego-wall.ts */
+.lego{--nav:68px; /* height of the fixed site header; matches NAV in lego-scene.ts and lego-wall.ts */
   --page:#0B0D10;--blue:#38BDF8;--ink:#E6E8EB;--muted:#9AA0AA;--head:"Space Grotesk",system-ui,sans-serif;position:relative;height:calc(var(--screens,8)*100vh);background:var(--page);color:var(--ink)}
 /* on <html> while the rocket plays */
 html.lego-lock{overflow:hidden}

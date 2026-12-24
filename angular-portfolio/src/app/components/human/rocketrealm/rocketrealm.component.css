@@ -1,0 +1,139 @@
+:host {
+  display: block;
+}
+
+.rocketrealm-section {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  color: #fff;
+}
+
+/* Background */
+.rocketrealm-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.rocketrealm-bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rocketrealm-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.35),
+    rgba(0, 0, 0, 0.85)
+  );
+}
+
+/* TOP LEFT: TITLE */
+.rocketrealm-title-block {
+  position: absolute;
+  top: 12vh;
+  left: 8vw;
+  z-index: 2;
+}
+
+.rocketrealm-title-block h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(3rem, 6vw, 4.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* TOP RIGHT: DESCRIPTION */
+.rocketrealm-description {
+  position: absolute;
+  top: 14vh;
+  right: 8vw;
+  max-width: 420px;
+  z-index: 2;
+}
+
+.rocketrealm-description .primary {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 1.2rem;
+}
+
+.rocketrealm-description .secondary {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* BOTTOM LEFT: CTA */
+.rocketrealm-cta-block {
+  line-height: normal;
+  position: absolute;
+  bottom: 10vh;
+  left: 8vw;
+  z-index: 2;
+}
+
+.rocketrealm-cta {
+  font-family: Arial, sans-serif; /* the site sets its own button font */
+  line-height: normal;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  position: relative;
+  cursor: pointer;
+}
+
+.rocketrealm-cta::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40%;
+  height: 1px;
+  background: #f97316;
+  transition: width 0.3s ease;
+}
+
+.rocketrealm-cta:hover::after {
+  width: 100%;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1024px) {
+  .rocketrealm-description {
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 768px) {
+  .rocketrealm-title-block,
+  .rocketrealm-description,
+  .rocketrealm-cta-block {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    padding: 2rem;
+  }
+
+  .rocketrealm-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .rocketrealm-description {
+    max-width: 100%;
+  }
+}
