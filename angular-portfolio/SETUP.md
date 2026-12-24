@@ -1,9 +1,9 @@
 # Portfolio Setup Instructions
 
-## Assets Required
+## Assets
 
-1. **Avatar Image**: Place your waving avatar image at `src/assets/images/avatar-waving.png`
-2. **Resume PDF**: Copy `jaghanvishwanathana.pdf` from the root `images/` folder to `src/assets/jaghanvishwanathana.pdf`
+- Resume: `src/assets/jaghanvishwanathana.pdf`
+- Portrait and skill logos: `public/jg/img/`
 
 ## Development
 
@@ -32,6 +32,5 @@ For GitHub Pages deployment:
 
 ## Notes
 
-- The travel map component uses Leaflet.js - ensure you have internet connection for map tiles
 - Contact form integrates with Google Sheets (existing script URL is configured)
-- All professional data is loaded from `ContentService` based on your CV
+- Jobs, skills and projects are in `public/jg/js/site.js`; see README.md

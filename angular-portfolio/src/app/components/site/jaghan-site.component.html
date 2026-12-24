@@ -1,0 +1,96 @@
+<div class="jg" #site>
+<nav id="nav" aria-label="Site"><a href="#" data-go="home">Jaghan</a><button id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button><a href="#" data-go="home">Home</a><a href="#" data-go="work">My Work</a><a href="#" data-go="human">The Human Side</a><a href="https://rocketrealm.jaghan.com" target="_blank" rel="noopener">RocketRealm ↗</a><a href="#" data-go="work" data-at="contact">Contact</a></nav>
+
+<!-- ───────── HOME ───────── -->
+<section class="view" id="v-home"><canvas id="stars" aria-hidden="true"></canvas>
+  <div id="hero">
+    <img id="me" alt="Illustrated portrait of Jaghan in a dark coat"><canvas id="earth" aria-hidden="true"></canvas>
+    <h1 id="name" aria-label="Hey, I'm Jaghan"></h1>
+    <p id="tag">I build things for the web… and chase things in the sky.</p>
+    <div id="cue">Scroll to enter my universe</div>
+  </div>
+  <div id="story"><div id="pin">
+    <div id="says">
+      <p><span>I'm a full-stack engineer who enjoys turning complex ideas into clean, usable digital products.</span><span>By day, I work with code, systems, and interfaces. By instinct, I think in experiences, visuals, and stories.</span></p>
+      <p><span>I don't stop at development.</span><span>I design user journeys, shape digital identities, manage content, and communicate ideas that need clarity.</span></p>
+      <p><span>When I'm not in front of a screen, you'll probably find me somewhere near an airport fence, on a mountain trail, or planning the next trip.</span></p>
+    </div>
+    <svg id="mesh" class="mesh" viewBox="0 0 560 480" role="img" aria-label="A tangle of lines sorts itself into an app screen, then a user journey, then a plane over mountains and an airport fence."></svg>
+  </div></div>
+  <div id="worlds" class="wrap">
+    <h2 class="route see" data-t="Different worlds, same curiosity."></h2>
+    <ul id="loves" class="draw see"></ul>
+  </div>
+  <div id="pick" class="wrap">
+    <h2 class="route see" data-t="Choose how you want to know me"></h2>
+    <svg id="split" class="see" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M500 0C500 70 250 40 250 120"/><path pathLength="1" d="M500 0C500 70 750 40 750 120"/></svg>
+    <div id="paths">
+      <button data-go="work"><canvas id="orbit" aria-hidden="true"></canvas><strong>The Professional Orbit</strong><span>Experience, skills, projects, and more</span></button>
+      <button data-go="human"><canvas id="mini" aria-hidden="true"></canvas><strong>The Human Behind the Code</strong><span>Travel, stories, and the things that inspire me</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── MY WORK ───────── -->
+<section class="view" id="v-work">
+  <div id="career"><div>
+    <h2 class="route see" data-t="Experience"></h2><ol class="jobs" id="exp"></ol>
+    <h2 class="route see" data-t="Education"></h2><ol class="jobs" id="edu"></ol>
+  </div><div><div id="spot"><canvas id="where" role="img" aria-label="Globe turning to the city of each job and degree"></canvas></div></div></div>
+  <div id="skills"><div id="dome"><canvas id="chart" aria-hidden="true"></canvas>
+    <div id="dhead"><h2 class="route see" data-t="Skills"></h2><div id="filt" role="group" aria-label="Fly to a group of skills"></div></div>
+    <div id="nodes"></div><div id="skline"></div></div></div>
+  <div class="wrap sec" id="projects"><h2 class="route see" data-t="Projects"></h2><div id="stack"></div></div>
+  <div class="wrap sec" id="languages"><h2 class="route see" data-t="Languages"></h2><div id="langs" class="see"></div><button id="say" class="btn">Pause</button></div>
+  <div id="contact"><canvas id="cstars" aria-hidden="true"></canvas><div class="wrap"><h2 class="route see" data-t="Contact"></h2>
+    <div id="cgrid"><p id="ask">Want to build something meaningful together?</p><div id="desk"><svg viewBox="0 0 400 340" role="img" aria-label="A sheet of paper that folds into a plane as you fill in the form"><g id="paper"></g></svg></div><div id="ways"></div>
+    <form novalidate id="mail"><label>Your name<input id="c-name" autocomplete="name"></label><label>Your email<input id="c-email" type="email" autocomplete="email"></label><label>Your message<textarea id="c-msg" rows="4"></textarea></label><button id="send">Send message</button>
+      <div id="msg" role="status"></div></form></div>
+    <div id="old"></div></div><svg id="trail" aria-hidden="true"></svg></div>
+</section>
+
+<!-- ───────── ENDING ───────── -->
+<section class="view" id="v-human">
+  <div id="hin"><div>
+    <h2 class="route see" data-t="Systems, Outside of Software"></h2>
+    <p class="big">I build software by profession, but curiosity is what actually drives me.</p>
+    <p>I’m drawn to aviation and space.</p><p>I travel often, not just to reach destinations, but to experience the world in motion and unfamiliar places.</p><p>Photography helps me slow down and notice details.</p><p>LEGO reminds me that engineering can be playful.</p>
+    <p>This page isn’t about achievements. It’s about what quietly shapes how I think and build.</p></div>
+    <svg id="hmesh" class="mesh" viewBox="0 0 560 480" role="img" aria-label="Lines that redraw themselves as a plane, a camera and a brick"></svg></div>
+  <!-- Only while this page is open: LEGO locks scrolling while it plays, so it must go when the page does. -->
+  @if (view() === 'human') {
+    <app-rocketrealm />
+    <app-lego-section id="lego" />
+    <!-- Flight data and map code load only when it scrolls near. -->
+    @defer (on viewport) {
+      <app-flights />
+    } @placeholder {
+      <div class="flights-placeholder"></div>
+    }
+  }
+  <div id="v-end"><div class="wrap">
+  <div>
+    <p id="bye">This is the part of me that doesn't fit neatly into a resume. But it's the part that influences everything I build.</p>
+    <h2 class="route see" data-t="Next departure"></h2>
+    <div id="board"></div>
+  </div>
+  <div id="seat"><svg viewBox="0 0 300 440" role="img" aria-label="Airplane window. The view changes with the destination.">
+    <defs><clipPath id="pane"><rect x="34" y="34" width="232" height="372" rx="108"/></clipPath>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2F86D6"/><stop offset="1" stop-color="#A9D8F5"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3B2A55"/><stop offset=".55" stop-color="#D9603B"/><stop offset="1" stop-color="#FFC46B"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5CB4EE"/><stop offset="1" stop-color="#DDF1FC"/></linearGradient></defs>
+    <rect width="300" height="440" rx="138" fill="#20252E"/><rect x="14" y="14" width="272" height="412" rx="126" fill="#343B47"/><rect x="26" y="26" width="248" height="388" rx="115" fill="#171B22"/>
+    <g clip-path="url(#pane)">
+      <g class="sc on"><rect x="34" y="34" width="232" height="372" fill="url(#g1)"/><g class="drift" fill="#fff"><path id="cl" d="M40 300h120a18 18 0 0 0-10-33 30 30 0 0 0-56-10 24 24 0 0 0-40 14 16 16 0 0 0-14 29zM190 226h80a12 12 0 0 0-7-22 20 20 0 0 0-37-6 16 16 0 0 0-27 10 10 10 0 0 0-9 18z" opacity=".92"/><use href="#cl" x="300"/></g><path d="M34 406V352L214 268l14 5-96 133z" fill="#8D99A8"/><path d="M34 406V372L222 271l6 2-96 133z" fill="#C4CDD6"/><path d="M206 272l14-34 12-2-4 37z" fill="#F97316"/></g>
+      <g class="sc" id="city"><rect x="34" y="34" width="232" height="372" fill="#0A1424"/></g>
+      <g class="sc"><rect x="34" y="34" width="232" height="372" fill="url(#g2)"/><circle cx="188" cy="262" r="34" fill="#FFE0A3"/><path d="M34 352q60-24 116-10t116-14v78H34z" fill="#2A1B33"/><g class="fly"><g fill="none" stroke="#1C1224" stroke-width="4" stroke-linecap="round"><path d="M18 168h78M22 196h72M34 168v28M84 168v28"/><path d="M34 168l16 28M84 168l-16 28" stroke-width="1.6"/><path d="M50 214l-6 14M68 214l6 14" stroke-width="3"/></g><circle cx="59" cy="194" r="13" fill="#1C1224"/><circle cx="43" cy="231" r="5" fill="#1C1224"/><circle cx="75" cy="231" r="5" fill="#1C1224"/></g></g>
+      <g class="sc"><rect x="34" y="34" width="232" height="372" fill="url(#g3)"/><g class="drift" fill="#fff" opacity=".9"><use href="#cl" y="60"/><use href="#cl" x="300" y="60"/></g><g class="glide"><path d="M226 140L78 206l54 22z" fill="#fff"/><path d="M226 140l-94 88 24 56z" fill="#D8E3EC"/><path d="M132 228l8 48 16 8z" fill="#A9BBCB"/></g></g>
+      <g id="shade"><rect x="34" y="34" width="232" height="372" fill="#D5DAE0"/><path d="M34 392h232" stroke="#AEB6C0" stroke-width="3"/><rect x="118" y="374" width="64" height="8" rx="4" fill="#AEB6C0"/></g>
+    </g>
+    <rect x="34" y="34" width="232" height="372" rx="108" fill="none" stroke="#0E1116" stroke-width="4"/>
+  </svg></div>
+</div></div></section>
+
+<i id="probe" aria-hidden="true"></i>
+<button id="gate" type="button"><svg aria-hidden="true"></svg><canvas id="gc" aria-hidden="true"></canvas><b>Tap to board</b></button><div id="wipe" aria-hidden="true"><div><i></i></div></div>
+</div>
