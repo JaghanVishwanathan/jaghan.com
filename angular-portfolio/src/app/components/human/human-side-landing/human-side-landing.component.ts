@@ -1,18 +1,13 @@
 import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ScrambleService } from '../../../services/scramble.service';
 import { FlightsComponent } from '../flights/flights.component';
 import { Subscription } from 'rxjs';
-
-interface LegoBuild {
-  name: string;
-  image: string;
-}
+import { LegoSectionComponent } from '../lego-section/lego-section.component';
 
 @Component({
   selector: 'app-human-side-landing',
   standalone: true,
-  imports: [CommonModule, FlightsComponent],
+  imports: [FlightsComponent, LegoSectionComponent],
   templateUrl: './human-side-landing.component.html',
   styleUrl: './human-side-landing.component.css'
 })
@@ -20,19 +15,7 @@ export class HumanSideLandingComponent implements OnInit, AfterViewInit, OnDestr
   aviationBackgroundImage = '/assets/aviation/aircraft-hangar.jpg';
   introScrambledTitle = '';
   introScrambledLead = '';
-  legoScrambledText = '';
   private subscriptions = new Subscription();
-
-  legoBuilds: LegoBuild[] = [
-    { name: 'The Artemis Launch System', image: '/assets/lego/artemis-launch-system.jpeg' },
-    { name: 'Lunar Rover', image: '/assets/lego/lunar.jpg' },
-    { name: 'Batmobile', image: '/assets/lego/batmobile.jpg' },
-    { name: 'F1 Mercedes AMG Petronas', image: '/assets/lego/f1-mercedes-amg.jpeg' },
-    { name: 'Shuttle Discovery', image: '/assets/lego/shuttle-discovery.jpeg' },
-    { name: 'The Office of Dumbledore', image: '/assets/lego/harrypotter.jpg' },
-    { name: 'Batman', image: '/assets/lego/batman.jpeg' }
-  ];
-
 
   constructor(private scrambleService: ScrambleService) {}
 
@@ -85,21 +68,6 @@ export class HumanSideLandingComponent implements OnInit, AfterViewInit, OnDestr
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
-
-          // Animate LEGO cards and start scrambled text when section becomes visible
-          if (entry.target.id === 'lego') {
-            // Start scrambled text animation
-            if (!this.legoScrambledText) {
-              this.startLegoScrambling();
-            }
-
-            const cards = entry.target.querySelectorAll('.lego-card');
-            cards.forEach((card, index) => {
-              setTimeout(() => {
-                card.classList.add('visible');
-              }, index * 100);
-            });
-          }
         }
       });
     }, { threshold: 0.1 });
@@ -109,14 +77,5 @@ export class HumanSideLandingComponent implements OnInit, AfterViewInit, OnDestr
 
   navigateToRocketRealm(): void {
     window.open('https://rocketrealm.jaghan.com', '_blank');
-  }
-
-  private startLegoScrambling(): void {
-    const targetText = 'Built with curiosity.';
-    this.subscriptions.add(
-      this.scrambleService.scrambleAllAtOnce(targetText, 20, 1000).subscribe((text: string) => {
-        this.legoScrambledText = text;
-      })
-    );
   }
 }

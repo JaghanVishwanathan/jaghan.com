@@ -214,69 +214,14 @@
 
 
 /* ========== SECTION 2: LEGO ========== */
-.lego-section {
-  min-height: 100vh;
-  background: #0b0f1a;
-  padding: 10rem 8vw;
-}
-
-.lego-header {
-  margin-bottom: 5rem;
-  text-align: left;
-}
-
-.lego-scrambled-text {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin: 0;
-  text-align: left;
-}
-
-.lego-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2.5rem;
-}
-
-.lego-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px;
-}
-
-.lego-image {
-  width: 100%;
-  height: 380px;
-  object-fit: cover;
-  transition: transform 0.6s ease;
-}
-
-.lego-card:hover .lego-image {
-  transform: scale(1.1);
-}
-
-.lego-title {
-  position: absolute;
-  bottom: 1rem;
-  left: 1rem;
-  font-size: 1.1rem;
-  background: rgba(0,0,0,0.6);
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  color: #fff;
+/* The component sets its own spacing, and leaves room for the navbar itself. */
+.lego-host.section {
+  scroll-margin-top: -72px; /* cancels the global scroll-padding-top */
+  display: block;
+  padding: 0;
 }
 
 /* ========== RESPONSIVE ========== */
-@media (max-width: 1024px) {
-  .lego-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
 @media (max-width: 768px) {
   .intro-section {
     height: auto;
@@ -287,10 +232,6 @@
   .scroll-cue {
     position: static;
     margin-top: 2.5rem;
-  }
-
-  .lego-grid {
-    grid-template-columns: 1fr;
   }
 
   .rocketrealm-card {
