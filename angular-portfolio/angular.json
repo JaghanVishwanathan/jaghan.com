@@ -50,6 +50,7 @@
               "public/jg/vendor/d3-array.min.js",
               "public/jg/vendor/d3-geo.min.js",
               "public/jg/js/land.js",
+              "public/jg/js/audio.js",
               "public/jg/js/site.js"
             ]
           },
@@ -117,6 +118,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/leaflet/dist/images",
+                "output": "/assets/leaflet"
               }
             ],
             "styles": [
@@ -128,6 +139,7 @@
               "public/jg/vendor/d3-array.min.js",
               "public/jg/vendor/d3-geo.min.js",
               "public/jg/js/land.js",
+              "public/jg/js/audio.js",
               "public/jg/js/site.js"
             ]
           }

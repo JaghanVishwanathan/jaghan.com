@@ -3,6 +3,7 @@
 // is typed, NAV keeps the drawing clear of the fixed site header, and scrolling is locked while it plays.
 // Timing: T (build) and L (launch). Rocket: ROCKET. Colours: COL. The photos that follow are in lego-wall.ts.
 
+import { CLICKS } from './lego-clicks';
 import { ROAR } from './lego-sound';
 
 /** A model drawn in bricks, for sets that have no photo yet. */
@@ -181,7 +182,7 @@ function render(){
     // lift, glide to a point just above its place, then press down
     const g=ease(seg(f,0,.8)),press=1-seg(f,.8,1)**2,arc=Math.sin(Math.PI*g)*(b.lost?3.4:1.8+Math.min(3,Math.abs(b.dx)*.14));
     move(b.el,b.dx*(1-g),b.dy*(1-g)-arc-1.5*press*seg(f,0,.5),1);
-    const hot=f===1&&p<b.go+T.fly+240&&!still;if(b.hot!==hot){b.hot=hot;hot?b.el.style.setProperty('--k','#7DD3FC'):b.el.style.removeProperty('--k')}
+    const hot=f===1&&p<b.go+T.fly+240&&!still;if(b.hot!==hot){b.hot=hot;if(hot&&rate)CLICKS.tick(.8,b.dx/9);hot?b.el.style.setProperty('--k','#7DD3FC'):b.el.style.removeProperty('--k')}
   }
   const q=still?0:p-T.lift,m=`translate(${cx.toFixed(2)} ${by.toFixed(2)}) scale(${u.toFixed(3)})`;
   // launch: ignition, then the camera follows the rocket while the ground drops away
@@ -212,7 +213,7 @@ function render(){
   word(wL,geo.wl,s1,1);word(wR,geo.wr,s2,-1);
   if(q>=L.rain&&!still&&!away){away=true;onAway()}
 }
-function loop(n){const was=t;t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;if(was<T.lift&&t>=T.lift)ROAR.go();pin(n);render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0;lock(false)}}
+function loop(n){const was=t;t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;if(was<T.lift-ROAR.lead&&t>=T.lift-ROAR.lead)ROAR.go();pin(n);render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0;lock(false)}}
 /* The page cannot be scrolled while the animation plays; it is held with the section filling the screen. */
 const hold=e=>e.preventDefault(); // iOS keeps scrolling on touch even when the page is hidden-overflow
 const lock=on=>{const h=document.documentElement;if(on===h.classList.contains('lego-lock'))return;
@@ -238,7 +239,7 @@ const rm=matchMedia('(prefers-reduced-motion: reduce)'),onRm=()=>setStill(rm.mat
 const ro=new ResizeObserver(()=>{if(root.clientWidth!==W||model.clientHeight!==H)layout()});
 // toolbars showing or hiding, or the phone turning, while it plays
 const onResize=()=>{if(rate&&Math.min(model.clientHeight,innerHeight)!==V)layout()};addEventListener('resize',onResize);
-let dead=false;
+let dead=false;ROAR.prepare();
 if(rm.matches)setStill(true);else layout();
 document.fonts.ready.then(()=>{if(dead)return;layout();if(!still)start.observe(model);ro.observe(model)}); // word positions need the real font
 const drawing=list=>({viewBox:bounds(list),svg:backToFront(list).map(b=>drawBrick(b)).join('')});

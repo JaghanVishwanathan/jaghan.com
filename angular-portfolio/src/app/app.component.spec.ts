@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter, withHashLocation } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 
@@ -18,7 +18,7 @@ describe('AppComponent', () => {
   async function open(url: string): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter(routes, withHashLocation())]
+      providers: [provideRouter(routes)]
     }).compileComponents();
     await TestBed.inject(Router).navigateByUrl(url);
     fixture = TestBed.createComponent(AppComponent);
@@ -39,6 +39,12 @@ describe('AppComponent', () => {
   it('opens each page from its address', async () => {
     await open('/professional');
     await until(showing('work'));
+  });
+
+  it('opens My Work at Contact from /contact', async () => {
+    await open('/contact');
+    await until(showing('work'));
+    expect(TestBed.inject(Location).path()).toBe('/contact');
   });
 
   it('sends unknown addresses to Home', async () => {

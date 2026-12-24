@@ -89,6 +89,7 @@
 @media (max-width: 860px) { .flights .facts { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- countries ---------- */
+.flights .lands-hint { display: none; }
 .flights .lands { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 36px 28px; margin-top: 36px; }
 .flights .lands button { background: none; border: 0; padding: 0; text-align: left; min-width: 112px; }
 .flights .lands svg { display: block; margin-bottom: 14px; overflow: visible; max-width: 100%; height: auto; }

@@ -129,7 +129,6 @@
 :where(.jg) #nodes b{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;font:500 17px/1.2 var(--head)}
 :where(.jg) #skline{position:absolute;left:max(64px,calc(50vw - 556px));right:64px;bottom:44px;z-index:2;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;color:#B9BFC8}
 :where(.jg) #skline b{font:700 clamp(26px,2.6vw,38px)/1.1 var(--head);color:var(--ink);letter-spacing:-.035em}
-:where(.jg) #skline a{color:var(--blue);cursor:pointer;text-underline-offset:4px;padding:4px 0}
 /* projects */
 :where(.jg) #stack{margin-top:7svh}
 :where(.jg) .proj{position:sticky;top:calc(84px + var(--n)*12px);display:grid;grid-template-columns:1fr 1fr;min-height:min(74svh,620px);margin-bottom:9svh;background:#161A21;border-radius:4px;overflow:hidden;box-shadow:0 -10px 30px #0B0D10CC}

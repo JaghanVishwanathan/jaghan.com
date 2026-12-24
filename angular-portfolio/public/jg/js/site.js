@@ -3,9 +3,9 @@
      assets      path the img/ folder sits in, ending in '/' (default: next to the page)
      start       'home' | 'work' | 'human'
      boarding    'once' per visit (default) | 'always' | 'never'
-     onNavigate  called with the view name whenever the page changes
+     onNavigate  called with the view name, and the id scrolled to if any, whenever the page changes
      onSend      async ({name,email,message}) => {}: send the form here; throw if it fails
-   Needs: d3-geo (as d3) and window.JG_LAND (js/land.js). initLego (js/lego.js) runs the LEGO section. */
+   Needs: d3-geo (as d3), window.JG_LAND (js/land.js) and window.JG_AUDIO (js/audio.js). initLego (js/lego.js) runs the LEGO section. */
 function initSite(root,{assets:BASE='',start:first_='home',boarding='once',onNavigate=null,onSend=null}={}){
 const LAND=window.JG_LAND,ac=new AbortController(),signal=ac.signal;let dead=false;
 const page={get scrollTop(){return scrollY},set scrollTop(v){scrollTo({top:v,behavior:'instant'})},scrollTo:o=>scrollTo(o)};
@@ -101,7 +101,7 @@ function paths(dt){
 }
 /* ── Sound: made in code, always on, starting at the visitor's first tap or key ───── */
 const FX=(()=>{let c,out,nz,bn,want=false;const last={};
-  const make=()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;c=new AC();out=c.createGain();out.gain.value=.42;out.connect(c.destination);nz=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;bn=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const b=bn.getChannelData(0);let v=0;for(let i=0;i<b.length;i++){v=(v+.02*(Math.random()*2-1))/1.02;b[i]=v*3.5}};
+  const make=ctx=>{if(out)return;c=ctx;out=c.createGain();out.gain.value=.42;out.connect(c.destination);nz=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;bn=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const b=bn.getChannelData(0);let v=0;for(let i=0;i<b.length;i++){v=(v+.02*(Math.random()*2-1))/1.02;b[i]=v*3.5}};
   const env=(g,t,pts)=>{g.gain.setValueAtTime(.0001,t);for(const[a,v]of pts)g.gain.exponentialRampToValueAtTime(Math.max(v,.0001),t+a)};
   const tone=(f,t,d,v,type='sine',f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);env(g,t,[[.006,v],[d,.0001]]);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)};
   const air=(t,d,v,fs,q=1,pan)=>{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nz;s.loop=true;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(fs[0],t);fs.slice(1).forEach((x,i)=>f.frequency.exponentialRampToValueAtTime(x,t+d*(i+1)/(fs.length-1)));env(g,t,[[d*.3,v],[d,.0001]]);s.connect(f);f.connect(g);let e=g;if(pan&&c.createStereoPanner){e=c.createStereoPanner();e.pan.setValueAtTime(pan[0],t);e.pan.linearRampToValueAtTime(pan[1],t+d);g.connect(e)}e.connect(out);s.start(t,Math.random());s.stop(t+d+.05)};
@@ -115,12 +115,11 @@ const FX=(()=>{let c,out,nz,bn,want=false;const last={};
     welcome:t=>{const bell=(f,a)=>{for(const[m,v]of[[1,.17],[2,.018]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.03);g.gain.setTargetAtTime(0,a+.05,.42/m);o.connect(g);g.connect(out);o.start(a);o.stop(a+2.4)}};bell(587.3,t+.3);bell(466.2,t+.95);
       for(const p of[-.8,.8]){const s=c.createBufferSource(),f=c.createBiquadFilter(),h=c.createBiquadFilter(),g=c.createGain();s.buffer=bn;s.loop=true;f.type='lowpass';f.frequency.value=520;h.type='highpass';h.frequency.value=90;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.9);g.gain.setValueAtTime(.055,t+1.5);g.gain.linearRampToValueAtTime(0,t+2.95);let e=g;if(c.createStereoPanner){e=c.createStereoPanner();e.pan.value=p;g.connect(e)}s.connect(f);f.connect(h);h.connect(g);e.connect(out);s.start(t,1.2+p);s.stop(t+3)}},
     sent:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.085,.55,.13,'triangle'))}};
-  const go=(n,gap,a)=>{if(still||!c||c.state!=='running'||document.hidden)return;const m=performance.now();if(m-(last[n]||0)<gap)return;last[n]=m;S[n](c.currentTime+.005,a)};
+  // late: how long a sound may wait while the visitor's first tap is still switching sound on
+  const go=(n,gap,a,late=.4)=>{if(still||dead||document.hidden)return;const m=performance.now();if(m-(last[n]||0)<gap)return;last[n]=m;JG_AUDIO.play(ctx=>{if(dead)return;make(ctx);S[n](c.currentTime+.005,a)},late)};
   // Browsers keep a page silent until the visitor taps, clicks or presses a key. If the welcome is still due then, it plays.
-  const hello=()=>{if(want&&!hold&&view==='home'&&!busy&&page.scrollTop<H*.6){want=false;go('welcome',0)}else if(view!=='home')want=false};
-  const EV=['pointerdown','pointerup','click','keydown'],wake=()=>{if(!c)make();if(!c)return;c.resume().then(()=>{if(c.state!=='running')return;EV.forEach(e=>removeEventListener(e,wake));setTimeout(hello,60)}).catch(()=>{})};
-  EV.forEach(e=>addEventListener(e,wake,{signal}));
-  return{welcome:()=>{want=true;if(!c)make();if(c&&c.state==='running')hello()},flip:()=>go('flip',38),tap:i=>go('tap',70,i),fold:n=>go('fold',120,n),whoosh:()=>go('whoosh',500),shade:()=>go('shade',150),sent:()=>go('sent',500),close:()=>{if(c)c.close()}}})();
+  const hello=()=>{if(dead)return;if(want&&!hold&&view==='home'&&!busy&&page.scrollTop<H*.6){want=false;go('welcome',0)}else if(view!=='home')want=false};
+  return{welcome:()=>{want=true;JG_AUDIO.play(()=>setTimeout(hello,60),Infinity)},flip:()=>go('flip',38,0,0),tap:i=>go('tap',70,i),fold:n=>go('fold',120,n),whoosh:()=>go('whoosh',500),shade:()=>go('shade',150),sent:()=>go('sent',500),close:()=>{if(out)out.disconnect()}}})();
 
 /* ── Lines that redraw themselves: 8 strokes, any shape to any shape ── */
 const N=84,NS='http://www.w3.org/2000/svg';
@@ -183,7 +182,7 @@ $('nodes').innerHTML=SK2.map(([f,n])=>`<button aria-label="${n}"><span><img src=
 $('filt').innerHTML=[...GN,'All'].map((n,i)=>`<button aria-pressed="${!i}">${n}</button>`).join('');
 const nodes=all('#nodes button'),kin=SK2.map(([,n],i)=>SK2.map(([,m],j)=>j).filter(j=>j!==i&&PR.some(p=>p[2].includes(n)&&p[2].includes(SK2[j][1]))));
 let pick=-1,pickT=0,auto=true,autoT=0,grp=0,dc=0,arrive=[0,0,0];
-function skill(i,ms=performance.now()){if(i===pick)return;pick=i;pickT=ms;const[,n,d]=SK2[i],u=PR.map((p,k)=>[p,k]).filter(([p])=>p[2].includes(n));nodes.forEach((b,k)=>{b.classList.toggle('cur',k===i);b.classList.toggle('kin',kin[i].includes(k))});$('skline').innerHTML=`<b>${n}</b><span>${d}</span>${u.length?`<span>Used in ${u.map(([p,k])=>`<a href="#" data-p="${k}">${p[0].split(' using')[0]}</a>`).join(' and ')}</span>`:''}`}
+function skill(i,ms=performance.now()){if(i===pick)return;pick=i;pickT=ms;const[,n,d]=SK2[i];nodes.forEach((b,k)=>{b.classList.toggle('cur',k===i);b.classList.toggle('kin',kin[i].includes(k))});$('skline').innerHTML=`<b>${n}</b><span>${d}</span>`}
 nodes.forEach((b,i)=>{b.onpointerenter=b.onfocus=b.onclick=()=>{auto=false;if(i!==pick)FX.tap(i);skill(i)}});
 const flyTo=g=>{const e=$('skills');page.scrollTo({top:page.scrollTop+rel(e)+HOLD[g]*(e.offsetHeight-H),behavior:still?'instant':'smooth'})};
 all('#filt button').forEach((b,i)=>b.onclick=()=>{FX.tap(i);flyTo(i)});
@@ -202,7 +201,6 @@ function dome(ms){const e=$('skills'),y=rel(e);if(y>H||y<-e.offsetHeight)return;
   x.globalAlpha=full;x.fillStyle='#9AA0AA';x.textAlign='center';x.font=`500 ${small?15:19}px "Space Grotesk",sans-serif`;if(full){if(small)x.textAlign='left';GN.forEach((n,G)=>{const c=cell(G);small?x.fillText(n,22,c[1]+5):x.fillText(n,c[0],c[1]-c[3]-56)})}x.globalAlpha=1;
   const sz=(small?1:Math.min(1.05,Z+.02))*(1-full*(small?.4:.38));nodes.forEach((b,i)=>{const G=SK2[i][3],first=[0,6,11][G],pop=still?1:out(clamp(arrive[G]*3.2-(i-first)*.3)),X=at[i][0],Y=at[i][1],off=X<-90||X>w+90||Y<-90||Y>h+90;b.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${(sz*pop).toFixed(3)})`;const o=vis(Y);b.style.opacity=o;b.style.visibility=off||pop<.02||o<.05?'hidden':'visible';b.lastChild.style.opacity=1-full});
   if(auto&&!still&&seen&&ms-autoT>1250){autoT=ms;const[f,n]=grp<3?[[0,6,11][grp],[6,5,4][grp]]:[0,15];skill(pick<f||pick>=f+n?f:f+(pick-f+1)%n,ms)}else if(still&&pick<0)skill(0)}
-$('skline').onclick=e=>{const p=e.target.dataset.p;if(p!==undefined){e.preventDefault();const c=[...$('stack').children];let y=0;for(let i=0;i<+p;i++)y+=c[i].offsetHeight+parseFloat(getComputedStyle(c[i]).marginBottom);page.scrollTo({top:page.scrollTop+rel($('stack'))+y-(small?70:84),behavior:still?'instant':'smooth'})}};
 /* Projects */
 $('stack').innerHTML=PR.map(([n,d,t,a,c],i)=>`<article class="proj" style="--n:${i};--c:${c}"><div class="art"><svg viewBox="0 0 480 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><div class="tx"><h3>${n}</h3><p>${d}</p><p class="tags">${t.join(' · ')}</p><button class="btn" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>View details</span></button><div class="more"><ul>${a.map(x=>`<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12.500l5.500 5.500L20 6.500"/></svg>${x}</li>`).join('')}</ul></div></div></article>`).join('');
 all('.proj .btn').forEach(b=>b.onclick=()=>{const o=b.nextElementSibling.classList.toggle('open');FX.fold(1);b.setAttribute('aria-expanded',o);b.lastElementChild.textContent=o?'Hide details':'View details'});
@@ -323,16 +321,16 @@ $('gate').onclick=()=>{const g=$('gate');if(!hold)return;hold=false;lock(false);
   const sh=$('gshade');sh.style.animation='none';sh.animate([{transform:'none'},{transform:'translateY(-392px)'}],{duration:760,delay:260,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
   gS=performance.now()+860;const z=$('gzoom'),far=Math.max(W/(2*96*gz[2]),H/(2*150*gz[2]))*1.5;gF=far;z.style.transformOrigin=`${gz[0]}px ${gz[1]}px`;
   z.animate([{transform:'scale(1)'},{transform:`scale(${far})`}],{duration:1250,delay:860,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'}).onfinish=()=>{g.className=''}};
-let busy=false;function go(v,at){const land=()=>{if(at)requestAnimationFrame(()=>{page.scrollTop+=rel($(at))})};if(v===view){$('nav').classList.remove('open');return at?to($(at)):to($('v-'+v))}if(still){show(v);return land()}if(busy)return;busy=true;const d=$('wipe').firstElementChild,o={duration:430,fill:'forwards',easing:'cubic-bezier(.6,0,.3,1)'};
-  d.animate([{transform:'translateX(-115%)'},{transform:'none'}],o).onfinish=()=>{show(v);land();d.animate([{transform:'none'},{transform:'translateX(115%)'}],{...o,duration:480,delay:60}).onfinish=()=>{busy=false}}}
-root.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.dataset.go,a.dataset.at)}});
+let busy=false;function go(v,at){const land=()=>{if(at)requestAnimationFrame(()=>{page.scrollTop+=rel($(at))})};if(v===view){$('nav').classList.remove('open');if(onNavigate)onNavigate(v,at);return at?to($(at)):to($('v-'+v))}if(still){show(v,at);return land()}if(busy)return;busy=true;const d=$('wipe').firstElementChild,o={duration:430,fill:'forwards',easing:'cubic-bezier(.6,0,.3,1)'};
+  d.animate([{transform:'translateX(-115%)'},{transform:'none'}],o).onfinish=()=>{show(v,at);land();d.animate([{transform:'none'},{transform:'translateX(115%)'}],{...o,duration:480,delay:60}).onfinish=()=>{busy=false}}}
+root.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a&&!(a.href&&(e.ctrlKey||e.metaKey||e.shiftKey))){e.preventDefault();go(a.dataset.go,a.dataset.at)}});
 $('wipe').firstElementChild.insertAdjacentHTML('beforeend',solid);
 $('burger').onclick=()=>$('burger').setAttribute('aria-expanded',$('nav').classList.toggle('open'));all('#nav a').forEach((a,i)=>a.style.setProperty('--i',i));
 const boardIn=new IntersectionObserver(e=>{if(e[0].isIntersecting&&view==='human')rows.forEach((r,i)=>flip(r,250+i*260))},{threshold:.3});boardIn.observe($('board'));
 let first=true,lego=null;
 const boarded=()=>{try{const b=sessionStorage.getItem('jg-boarded');sessionStorage.setItem('jg-boarded','1');return!!b}catch{return false}};
-function show(v){gateTab=first&&v==='home'&&!still&&boarding!=='never'&&(boarding==='always'||!boarded());first=false;view=v; // boarding shows once per visit, and only when the visit starts on Home
-  all('#nav a').forEach((a,i)=>a.classList.toggle('cur',i>0&&a.dataset.go===v&&!a.dataset.at));all('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));start();if(onNavigate)onNavigate(v);
+function show(v,at){gateTab=first&&v==='home'&&!still&&boarding!=='never'&&(boarding==='always'||!boarded());first=false;view=v; // boarding shows once per visit, and only when the visit starts on Home
+  all('#nav a').forEach((a,i)=>a.classList.toggle('cur',i>0&&a.dataset.go===v&&!a.dataset.at));all('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));start();if(onNavigate)onNavigate(v,at);
   if(v==='human'&&!lego&&typeof initLego==='function')lego=initLego(root.querySelector('.lego'),{photos:BASE+'img/lego/',header:68})}
 function layout(){const nw=root.clientWidth,nh=$('probe').offsetHeight;if(!nw||!nh||nw===W&&nh===H)return;W=nw;H=nh;small=matchMedia('(max-width:820px)').matches;if(gateTab&&hold)queueMicrotask(gateDraw)}
 function setStill(v){still=v;if(v)gateTab=false;root.classList.toggle('still',v);$('say').textContent=v?'Next phrase':sayOn?'Pause':'Play';start()}
