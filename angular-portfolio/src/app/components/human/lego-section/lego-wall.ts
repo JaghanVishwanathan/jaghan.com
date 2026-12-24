@@ -3,6 +3,7 @@
 // apart, scatters its bricks across the screen and gathers them into the next one, ending with all nine.
 // Ported from the design prototype, which is plain JavaScript; only the exported signature is typed.
 // Models: MODELS. Last screen: WALL. Timing: INTRO (ms) and SCROLL (screen heights).
+import { CLICKS } from './lego-clicks';
 import type { LegoDrawing } from './lego-scene';
 
 export interface LegoWall {
@@ -230,6 +231,20 @@ const top0=()=>section.getBoundingClientRect().top+scrollY;
 let jump=null;
 function goTo(i){jump={from:LAST,to:i,t:0};hint=-1;scrollTo({top:top0()+(i*STEP+SCROLL.hold*.5)*ch,behavior:'instant'})} // the bricks go straight there
 
+/* Soft brick clicks, counted out by how far the bricks have moved: they follow the scroll and stop with it.
+   Few while a photo comes apart, more as the next one comes together, then a last one as it closes. */
+const TICKS={rain:15,apart:12,together:34}; // rain: a second; the others: per change of photo
+let owed=0,was=null;
+function ticks(dt,raining,p,key){
+  const pan=()=>Math.random()*1.4-.7;
+  if(raining){owed+=dt/1000*TICKS.rain*seg(intro,150,500)*(1-seg(intro,INTRO.drop+INTRO.rise-500,INTRO.drop+INTRO.rise));if(owed>=1){owed=0;CLICKS.tick(.55,pan())}was=null;return}
+  if(!was||was.key!==key){was={key,p};return}
+  const d=p-was.p,from=was.p;was.p=p;if(!d)return;
+  const q=d>0?p:1-p,q0=d>0?from:1-from,joining=q>.55; // 0 to 1 in the direction of travel
+  owed=Math.min(1,owed+Math.abs(d)*(joining?TICKS.together*(1-seg(q,.93,.97)):TICKS.apart*seg(q,.03,.12)*(1-seg(q,.36,.46))));
+  if(owed>=1){owed=0;CLICKS.tick(joining?.4+.4*seg(q,.55,.92):.4,pan())}
+  if(q0<.96&&q>=.96)CLICKS.settle()}
+
 let raf=0,seen=false,dead=false,dirty=true,running=false,intro=0,shown=0,last=0,ringing=false,capKey='';
 function frame(now){
   raf=requestAnimationFrame(frame);const dt=Math.min(50,now-last);last=now;
@@ -242,7 +257,7 @@ function frame(now){
   const moving=Math.abs(h.on-on)>.0005||h.on&&Math.hypot(h.x-mx,h.y-my)>.05||h.ring||ringing;ringing=!!h.ring;
   if(!(dirty||inIntro||jump||shown!==was||moving||capKey!==hint+''))return;dirty=false;capKey=hint+'';
   const i=jump?jump.from:Math.min(LAST-1,Math.floor(shown)),j=jump?jump.to:i+1,p=jump?ease(jump.t):shown-i;
-  draw(intro,i,j,p,h);label(intro,i,j,p);
+  ticks(dt,inIntro,p,jump?'jump'+jump.to:i);draw(intro,i,j,p,h);label(intro,i,j,p);
   sky.style.opacity=(seg(p,.12,.36)*(1-seg(p,.62,.88))).toFixed(3);sky.style.transform='translateY('+((.5-p)*5).toFixed(2)+'%)'}
 
 /* ── 6. Start, pause, clean-up ── */

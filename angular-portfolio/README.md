@@ -32,7 +32,9 @@ Home, My Work and The Human Side are drawn by one plain script, `public/jg/js/si
 
 - `src/app/components/site/` holds the markup, starts the script, keeps the address bar in step and sends the contact form.
 - RocketRealm, LEGO and Flights are Angular components in `src/app/components/human/`, placed inside The Human Side.
-- Addresses: `#/`, `#/professional`, `#/human`. `#/professional#contact` opens Contact.
+- Addresses: `/`, `/professional`, `/contact`, `/human`. Old `/#/…` links still work. `npm run build` also runs `tools/pages.mjs`, which writes a file for each address, because GitHub Pages needs one. `ng build` alone does not.
+- There is no `<base>` tag, so start every asset path with a slash.
+- All sound goes through one engine, `public/jg/js/audio.js`.
 - Text for search engines and link previews is in `src/index.html`.
 
 ### Where to change things
@@ -51,7 +53,9 @@ Home, My Work and The Human Side are drawn by one plain script, `public/jg/js/si
 | Sounds | `FX`; overall volume is `out.gain.value` |
 | LEGO rocket: timing | `T`, `L` in `lego-section/lego-scene.ts` |
 | LEGO photos | `MODELS` in `lego-section/lego-wall.ts` |
-| LEGO launch sound | `lego-section/lego-sound.ts` |
+| LEGO launch sound | `lego-section/lego-sound.ts`; the build-up is `LOUD` |
+| LEGO brick clicks | `LEVEL` in `lego-section/lego-clicks.ts`; how many: `TICKS` in `lego-wall.ts` |
+| Switching sound on, silent mode | `public/jg/js/audio.js` |
 
 ### Keep in mind
 

@@ -20,7 +20,7 @@ import { LIV, type Livery, TAILS, paintOf } from './liveries';
 import { SHARED_DEFS } from './aircraft-svg';
 
 const W_OUT = 1800, H_OUT = 620;
-const MODELS = 'assets/flights/models/', DRACO = 'assets/flights/draco/';
+const MODELS = '/assets/flights/models/', DRACO = '/assets/flights/draco/';
 
 /** The model file drawn for each type flown. */
 const MODEL_OF: Record<string, string> = {
@@ -36,7 +36,7 @@ const REAL: Record<string, string> = {
   'IndiGo|a320': 'indigo-a320', 'IndiGo|a321': 'indigo-a320', 'Ryanair|b738': 'ryanair-b738',
   'Emirates|b773': 'emirates-b773', 'Etihad|b789': 'etihad-b789',
 };
-const LIVERIES = 'assets/flights/liveries/';
+const LIVERIES = '/assets/flights/liveries/';
 
 /** Models with a manufacturer's demo scheme baked in: their texture's mid-grey lettering is painted over too. */
 const DEMO = new Set(['a359', 'a343', 'q400', 'b789', 'b788']);

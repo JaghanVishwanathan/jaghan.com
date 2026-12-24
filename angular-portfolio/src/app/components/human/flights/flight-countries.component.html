@@ -1,6 +1,6 @@
 <h2>Six countries</h2>
 <p class="lede">All drawn at the same scale, with the date I first landed in each. Every dot is an airport I’ve used. Pick a country to see the airlines that took me in, out or around it.</p>
-<div class="lands" #landsEl>
+<div class="lands" [class.at-end]="atEnd()" #landsEl>
   @for (o of outlines(); track o.land.cc) {
     <button type="button" [attr.aria-pressed]="o.land === land1()" (click)="pickLand(o.land)">
       <svg [attr.width]="o.w" [attr.height]="o.h" [attr.viewBox]="o.vb" aria-hidden="true">
@@ -11,6 +11,8 @@
     </button>
   }
 </div>
+<!-- Phones only: the row runs off the screen there, so say how many there are. -->
+<p class="lands-hint" [class.done]="seenAll()" aria-hidden="true">Swipe to see all {{ lands0.length }} countries <span>→</span></p>
 <div class="ramp">
   @if (land1(); as l) {
     <p class="sum" role="status"><b>{{ NAMES[l.cc] }}</b>: {{ l.all.length }} flights, {{ tails().length }} airlines, {{ types() }} aircraft types. Pick a tail.</p>

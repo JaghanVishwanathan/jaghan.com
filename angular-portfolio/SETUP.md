@@ -18,7 +18,7 @@ Navigate to `http://localhost:4200/`
 ## Build for Production
 
 ```bash
-ng build --configuration production
+npm run build
 ```
 
 The build artifacts will be stored in the `dist/angular-portfolio/` directory.
@@ -26,7 +26,7 @@ The build artifacts will be stored in the `dist/angular-portfolio/` directory.
 ## Deployment
 
 For GitHub Pages deployment:
-1. Build the project: `ng build --configuration production --base-href /jaghan.com/`
+1. Build the project: `npm run build`
 2. Copy the `CNAME` file from root to `dist/angular-portfolio/`
 3. Deploy the `dist/angular-portfolio/` folder contents to your GitHub Pages repository
 

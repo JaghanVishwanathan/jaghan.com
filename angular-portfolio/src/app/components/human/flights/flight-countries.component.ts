@@ -74,6 +74,10 @@ export class FlightCountriesComponent implements OnDestroy {
     return { m, k: m.indexOf(f) };
   });
 
+  /** Phones: the row of countries is scrolled to its end, and whether it ever has been. */
+  atEnd = signal(false);
+  seenAll = signal(false);
+
   private zone = inject(NgZone);
   private stop: (() => void)[] = [];
 
@@ -94,6 +98,7 @@ export class FlightCountriesComponent implements OnDestroy {
       ro.observe(this.landsRef.nativeElement);
       ro.observe(this.cmapRef.nativeElement);
       this.stop.push(() => ro.disconnect());
+      this.watchRow();
       this.drawShip();
       document.fonts?.ready.then(() => this.cmap());
     }), { injector });
@@ -142,6 +147,38 @@ export class FlightCountriesComponent implements OnDestroy {
     this.pickF.set(f);
     this.drawShip();
     this.cmap();
+  }
+
+  /** Phones: notice when the last country has been reached, and once, slide the row a little to show that it moves. */
+  private watchRow(): void {
+    const el = this.landsRef.nativeElement;
+    const onScroll = () => {
+      const end = el.scrollWidth > el.clientWidth && el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      if (end !== this.atEnd()) this.zone.run(() => { this.atEnd.set(end); if (end) this.seenAll.set(true); });
+    };
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; el.style.scrollSnapType = ''; };
+    const nudge = () => {
+      const t0 = performance.now(), D = 1300;
+      el.style.scrollSnapType = 'none'; // snapping would fight the movement
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, now - t0) / D);
+        el.scrollLeft = 64 * Math.sin(Math.PI * t) ** 2;
+        if (t < 1) raf = requestAnimationFrame(step); else stop();
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio < 0.8 || el.scrollWidth <= el.clientWidth) return;
+      io.disconnect();
+      const phone = matchMedia('(max-width: 620px)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (phone && !calm && el.scrollLeft === 0) nudge();
+    }, { threshold: [0.8, 1] });
+    const touched = () => { io.disconnect(); if (raf) stop(); };
+    io.observe(el);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('pointerdown', touched, { passive: true });
+    this.stop.push(() => { io.disconnect(); stop(); el.removeEventListener('scroll', onScroll); el.removeEventListener('pointerdown', touched); });
   }
 
   /** The drawn aircraft is SVG built from bundled data; set on a native element because [innerHTML] strips SVG. */

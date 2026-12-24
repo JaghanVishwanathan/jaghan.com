@@ -51,7 +51,7 @@ export interface FlightData {
 }
 
 const KM = 6371;
-const BASE = 'assets/flights/data/';
+const BASE = '/assets/flights/data/';
 
 @Injectable({ providedIn: 'root' })
 export class FlightDataService {

@@ -31,6 +31,10 @@
   .flights .lands { flex-wrap: nowrap; justify-content: flex-start; gap: 28px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
     margin: 28px -16px 0; padding: 0 16px 10px; scroll-padding: 0 16px; scrollbar-width: none;
     -webkit-mask: linear-gradient(90deg, #000 85%, #0000); mask: linear-gradient(90deg, #000 85%, #0000); }
+  .flights .lands.at-end { -webkit-mask: none; mask: none; }
+  .flights .lands-hint { display: block; margin-top: 12px; color: var(--ink); font-size: 15px; transition: opacity .3s; }
+  .flights .lands-hint span { color: var(--hot); }
+  .flights .lands-hint.done { opacity: 0; }
   .flights .lands::-webkit-scrollbar { display: none; }
   .flights .lands button { flex: none; min-width: 96px; scroll-snap-align: start; }
   .flights .lands b { font-size: 17px; }

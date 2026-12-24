@@ -83,5 +83,5 @@ export const LIV: Record<string, Livery> = {
 export const PAINT: Record<string, string> = { 'VT-TQB': 'Vistara', 'VT-TSN': 'Vistara', 'VT-TSP': 'Vistara' };
 export const paintOf = (f: { reg: string; al: string }): string => PAINT[f.reg] || f.al;
 
-export const TAILS = 'assets/flights/tails/';
+export const TAILS = '/assets/flights/tails/';
 export const tailSrc = (al: string): string => `${TAILS}tail-${(LIV[al] || LIV['IndiGo']).art}.webp`;
