@@ -72,22 +72,7 @@
 
 
 <!-- SECTION 2: LEGO -->
-<section class="lego-section section" id="lego">
-  <div class="lego-header">
-    <h2 class="lego-scrambled-text">{{ legoScrambledText }}</h2>
-  </div>
-
-  <div class="lego-grid">
-    <div class="lego-card" *ngFor="let build of legoBuilds">
-      <img
-        [src]="build.image"
-        [alt]="build.name"
-        class="lego-image"
-      />
-      <span class="lego-title">{{ build.name }}</span>
-    </div>
-  </div>
-</section>
+<app-lego-section class="lego-host section" id="lego"></app-lego-section>
 
 
   <!-- Section 3: Travel -->
