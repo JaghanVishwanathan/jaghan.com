@@ -1,9 +1,13 @@
 .lego{--nav:65px; /* height of the fixed site header; matches NAV in lego-scene.ts */
   --page:#0B0D10;--panel:#12151B;--blue:#38BDF8;--ink:#E6E8EB;--muted:#9AA0AA;
   --head:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif;
+  scroll-margin-top:-72px; /* room for the header is built in, so cancel the global scroll-padding-top */
   position:relative;min-height:100svh;overflow:clip;background:var(--page);color:var(--ink);font:16px/1.5 var(--body)}
 .lego,.lego *{box-sizing:border-box;min-width:0}
 .lego h2,.lego figure{margin:0;padding:0}
+
+/* on <html> while the animation plays */
+html.lego-lock{overflow:hidden}
 
 /* the drawing: one screen high, over the top of the section */
 #lego-stars,#lego-model{position:absolute;inset:0 0 auto;width:100%;height:100svh;overflow:hidden;pointer-events:none}

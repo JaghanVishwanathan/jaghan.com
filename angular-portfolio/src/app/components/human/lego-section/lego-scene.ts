@@ -1,17 +1,16 @@
 // @ts-nocheck
-// Ported from the design prototype, which is plain JavaScript. Two changes: the exported
-// signature is typed, and NAV keeps the drawing clear of the fixed site header.
+// Ported from the design prototype, which is plain JavaScript. Changes: the exported signature
+// is typed, NAV keeps the drawing clear of the fixed site header, and scrolling is locked while it plays.
 // Timing: T (build) and L (launch). Rocket: ROCKET. Colours: COL. Models and photos: MODELS.
 
 export interface LegoScene {
   play(): void;
-  skip(): void;
   /** Freeze the scene at a moment, in milliseconds. */
   seek(ms: number): void;
   destroy(): void;
 }
 
-/* Draws and runs the section. Returns { play, skip, seek, destroy }. No dependencies. */
+/* Draws and runs the section. Returns { play, seek, destroy }. No dependencies. */
 export function initLego(root: HTMLElement,{photos:PHOTOS='lego/'}: { photos?: string }={}): LegoScene {
 const NAV=65; // height of the fixed site header; matches --nav in the CSS
 const $=id=>root.querySelector('#lego-'+id), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), seg=(v,a,b)=>clamp((v-a)/(b-a)), ease=t=>t*t*(3-2*t), out=t=>1-(1-t)**4;
@@ -160,7 +159,7 @@ function layout(){
 }
 const abs=e=>{let x=0;for(;e&&e!==root;e=e.offsetParent)x+=e.offsetLeft;return x};
 
-/* Everything on screen is a function of t, so it can be frozen, skipped or replayed. */
+/* Everything on screen is a function of t, so it can be frozen or replayed. */
 const move=(e,x,y,o)=>{const q=`translate(${x.toFixed(3)} ${y.toFixed(3)})`;if(e._q!==q){e._q=q;e.setAttribute('transform',q)}if(e._o!==o){e._o=o;e.style.opacity=o;e.style.display=o?'':'none'}};
 const fall=v=>v<.68?-(1-(v/.68)**2):-.05*Math.sin(Math.PI*(v-.68)/.32);
 function render(){
@@ -203,17 +202,16 @@ function render(){
   const word=(e,[x,y,sc],s,dir)=>{const slide=small?60:geo.u*9;e.style.opacity=small?s:seg(s,.1,.45);e.style.transform=`translate(${((x+dir*slide*(1-s))*(1-join)).toFixed(1)}px,${(y*(1-join)).toFixed(1)}px) scale(${(sc+(1-sc)*join).toFixed(4)})`};
   word(wL,geo.wl,s1,1);word(wR,geo.wr,s2,-1);
   for(const{el,d}of figs){const s=T.lift+L.photos+(small?0:d),v=still?1:seg(p,s,s+850),e=out(v);el.style.transform=v<1?`translateY(${((1-e)*(H+60)).toFixed(1)}px)`:'none';el.style.visibility=v?'visible':'hidden'}
-  ctl.textContent=p>=T.end?'Replay':'Skip';
+  ctl.style.visibility=p>=T.end?'visible':'hidden';
 }
-function loop(n){t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0}}
-function run(r){rate=r;if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
-function play(){if(still)return;t=0;run(1)}
-function skip(){const s=T.lift+L.join;if(t<s)t=s;run(1.8)}
-const onCtl=()=>{if(t<T.end)return skip();if(Math.abs(root.getBoundingClientRect().top)>4)root.scrollIntoView();play()};
+function loop(n){t=Math.min(T.end,t+Math.min(60,n-last)*rate);last=n;render();if(t<T.end&&rate)raf=requestAnimationFrame(loop);else{raf=0;rate=0;lock(false)}}
+/* The page cannot be scrolled while the animation plays; it is held with the section filling the screen. */
+const lock=on=>{const h=document.documentElement;if(on===h.classList.contains('lego-lock'))return;
+  h.style.scrollbarGutter=on&&innerWidth>h.clientWidth?'stable':''; // stops the page shifting when a real scrollbar goes
+  h.classList.toggle('lego-lock',on)};
+function play(behavior='smooth'){if(still)return;t=0;rate=1;lock(true);root.scrollIntoView({behavior});if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+const onCtl=()=>play('instant');
 ctl.addEventListener('click',onCtl);
-// Scrolling on is a skip too: nobody is held up.
-const onScroll=()=>{if(!still&&rate&&t<T.lift+L.join&&root.getBoundingClientRect().top<-H*.08)skip()};
-addEventListener('scroll',onScroll,{passive:true});
 // Starts the first time half of it is on screen. If the visitor is already past it, show the end state.
 const start=new IntersectionObserver(([e])=>{
   if(e.boundingClientRect.top<-H*.5){start.disconnect();t=T.end;render()}
@@ -224,15 +222,15 @@ const seen=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).forEach(
 
 /* ── 5. Start, reduced motion, clean-up ───────────────────────── */
 function setStill(v){still=v;root.classList.toggle('still',v);
-  if(v){rate=0;start.disconnect();seen.disconnect();lands.forEach(f=>f.classList.remove('wait','land'))}else t=T.end;layout()}
+  if(v){rate=0;lock(false);start.disconnect();seen.disconnect();lands.forEach(f=>f.classList.remove('wait','land'))}else t=T.end;layout()}
 const rm=matchMedia('(prefers-reduced-motion: reduce)'),onRm=()=>setStill(rm.matches);rm.addEventListener('change',onRm);
-const ro=new ResizeObserver(()=>{if(root.clientWidth!==W||model.clientHeight!==H)layout()});
+const ro=new ResizeObserver(()=>{if(root.clientWidth!==W||model.clientHeight!==H){layout();if(rate)root.scrollIntoView({behavior:'instant'})}});
 let dead=false;
 if(rm.matches)setStill(true);else{lands.forEach(f=>{f.classList.add('wait');seen.observe(f)});layout()}
 document.fonts.ready.then(()=>{if(dead)return;layout();if(!still)start.observe(model);ro.observe(model)}); // word positions need the real font
 return{
-  play,skip,
-  seek(ms){rate=0;t=clamp(ms,0,T.end);render()}, // freeze at a moment, for testing
-  destroy(){dead=true;cancelAnimationFrame(raf);rate=0;start.disconnect();seen.disconnect();ro.disconnect();removeEventListener('scroll',onScroll);rm.removeEventListener('change',onRm);ctl.removeEventListener('click',onCtl)}
+  play,
+  seek(ms){rate=0;lock(false);t=clamp(ms,0,T.end);render()}, // freeze at a moment, for testing
+  destroy(){dead=true;cancelAnimationFrame(raf);rate=0;lock(false);start.disconnect();seen.disconnect();ro.disconnect();rm.removeEventListener('change',onRm);ctl.removeEventListener('click',onCtl)}
 };
 }

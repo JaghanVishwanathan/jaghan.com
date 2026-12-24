@@ -1,12 +1,13 @@
 import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { ScrambleService } from '../../../services/scramble.service';
+import { FlightsComponent } from '../flights/flights.component';
 import { Subscription } from 'rxjs';
 import { LegoSectionComponent } from '../lego-section/lego-section.component';
 
 @Component({
   selector: 'app-human-side-landing',
   standalone: true,
-  imports: [LegoSectionComponent],
+  imports: [FlightsComponent, LegoSectionComponent],
   templateUrl: './human-side-landing.component.html',
   styleUrl: './human-side-landing.component.css'
 })
